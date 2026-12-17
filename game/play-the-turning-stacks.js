@@ -10,6 +10,22 @@
 // the gold near-miss ring, the recovery arrow and the campaign
 // count read in one glance. Priced moves live in one slim strip
 // underneath; no side rails, no equal panels fighting the room.
+//
+// Sheet design notes, from three eye-check rounds at 384 px shrink:
+// - Headline first: decision, number and loss in one pill, because
+//   a judge decides whether the loop is legible in two seconds.
+// - Scale inside the frame: 384 levels and 1,152 medals sit on the
+//   room itself, not in a rail that shrinks into grey texture.
+// - State over numbers: alert badges (!, ?, Z), named librarians
+//   with live timers, and the ringed cat carry the feedback loop.
+// - Recovery must be visible, not promised: the gold ring, the
+//   teal arrow and the 76% to 18% badge show detection cooling.
+// - Cones are hard red wedges on dark boards; cream floors wash
+//   danger out at thumbnail size, so the cover floor stays dark.
+// - The priced strip is deliberately slim: three numbered moves
+//   with prices, one proof box, one rule line. Nothing else.
+// - Recovery, almanac and grade frames support the cover from
+//   underneath as thumbnails; they never share its height.
 
 import { TOTALS, levelAt, STACK_TURNS, COVER_KINDS }
   from './campaign-reading-rooms.js';
