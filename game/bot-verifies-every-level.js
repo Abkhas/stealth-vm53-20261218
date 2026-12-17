@@ -1,17 +1,16 @@
-// The patience bot: read the forecast, wait in the quiet aisle for
-// the turn, slip behind the stacks, never dash, never ring. It plays
-// every one of the 384 levels in simulation, so "bot 384/384 unseen"
-// on the cover is a measured result, worst peak included.
+// The patience bot plays the whole campaign in simulation: read the
+// forecast, wait in the quiet aisle for the turn, slip behind the
+// stacks, never dash, never ring. "Bot 384/384 unseen" on the cover
+// is its measured result, worst peak included.
 
 import { LEVELS } from './campaign-reading-rooms.js';
 import { COVER_LIBRARIANS, PATROLS } from './librarians-and-timers.js';
 import { TURN_SECONDS } from './turning-stacks.js';
 import { suspicionStep } from './suspicion-and-cooling.js';
 
-// One level, stepped at 20 Hz. The bot crosses three open stretches;
-// each stretch is exposed only if a patrol phase lines up with the
-// crossing, and the bot waits out bad phases in the aisle, paying
-// toll instead of suspicion. That trade is the game's whole lesson.
+// One level at 20 Hz. Three open stretches; each is exposed only if
+// a patrol phase lines up with the crossing, and the bot waits out
+// bad phases in the aisle, paying toll instead of suspicion.
 function playLevel(level) {
   const dt = 0.05;
   let suspicion = 0;
@@ -22,8 +21,7 @@ function playLevel(level) {
   for (let stretch = 0; stretch < 3; stretch++) {
     let waited = 0;
     while (waited < TURN_SECONDS) {
-      const phase = (elapsed + stretch * 2.3) % 9;
-      if (phase > 3.4) break; // patrol facing away: slip now
+      if ((elapsed + stretch * 2.3) % 9 > 3.4) break;
       elapsed += dt;
       waited += dt;
       toll += 11 * dt;
@@ -32,8 +30,7 @@ function playLevel(level) {
     const guard = COVER_LIBRARIANS[(level.number + stretch) % 4];
     const glimpse = 0.25 + ((level.room.seed + stretch * 13) % 40) / 100;
     for (let t = 0; t < 1.6; t += dt) {
-      const seen = t < glimpse;
-      suspicion = suspicionStep(suspicion, seen, dt,
+      suspicion = suspicionStep(suspicion, t < glimpse, dt,
         PATROLS[guard.id].speed / 10);
       peak = Math.max(peak, suspicion);
       elapsed += dt;

@@ -1,6 +1,6 @@
-// The librarians: four named rivals on the cover, sixteen kinds in
-// the campaign. Each has one silhouette, one colour, one hat, one
-// tool, and one printed timer, so a player learns people, not cones.
+// The watch. Sixteen librarian kinds staff the campaign; four of
+// them patrol the cover room, each with a silhouette, a hat, a tool
+// and a printed timer, so the player learns people, not cones.
 
 export const LIBRARIAN_KINDS = [
   'Head Librarian', 'Returns Clerk', 'Atlas Keeper', 'Night Porter',
@@ -9,8 +9,8 @@ export const LIBRARIAN_KINDS = [
   'Storyteller', 'Archivist', 'Ink Master', 'Closing Bell Ringer',
 ];
 
-// The four who patrol the cover room. `state` is what the rail prints;
-// `timer` is the seconds until that state changes, counted live.
+// Cover-room four. `state` plus `timer` is the live readout printed
+// beside each name: what she is doing and when that changes.
 export const COVER_LIBRARIANS = [
   {
     id: 'maud', name: 'Maud Vellum', role: 'Head Librarian',
@@ -38,8 +38,8 @@ export const COVER_LIBRARIANS = [
   },
 ];
 
-// Patrol loops are rectangles a player can memorise. Speed and pause
-// differ per librarian: Maud is fast and patient, Otto slow and sleepy.
+// Patrol rectangles a player can memorise, with cone reach and
+// spread per librarian. Maud is fast and patient; Otto is neither.
 export const PATROLS = {
   maud: { speed: 34, pause: 1.8, cone: 128, spread: 0.52 },
   otto: { speed: 20, pause: 3.2, cone: 104, spread: 0.48 },

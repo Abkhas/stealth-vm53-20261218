@@ -1,17 +1,14 @@
-// Detection you can recover from. Suspicion rises inside a cone,
-// faster when you dash or ring, and cools at a measured rate while
-// you are hidden. Peaking at 70-99% is a near miss: the watch goes
-// WARY and a ghost marks where Maud thinks you are, wrong aisle and
-// all, while the real you cools down behind the stacks.
+// Detection the player can recover from. Suspicion climbs inside a
+// cone — faster dashing or ringing — and cools at a measured rate
+// while hidden. A peak of 70–99% is a near miss: the watch goes
+// WARY, Maud hunts the wrong aisle, and the real cat cools behind
+// the stacks. That recovery is the game's central promise.
 
-export const COOL_PER_SECOND = 29 / 3; // 76% -> 18% in six seconds
+export const COOL_PER_SECOND = 29 / 3; // 76% down to 18% in six seconds
 export const NEAR_MISS_LOW = 70;
 
 export function suspicionStep(state, seen, dt, loud = 0) {
-  if (seen) {
-    const rate = 26 + loud;
-    return Math.min(100, state + rate * dt);
-  }
+  if (seen) return Math.min(100, state + (26 + loud) * dt);
   return Math.max(0, state - COOL_PER_SECOND * dt);
 }
 
@@ -19,13 +16,12 @@ export function isNearMiss(peak) {
   return peak >= NEAR_MISS_LOW && peak < 100;
 }
 
-// The curve printed on the cover, measured by running the step
-// function, so the claim and the code cannot drift apart.
+// The printed curve, measured by running the step function itself,
+// so the cover claim and the code cannot drift apart.
 export function recoveryCurve(from = 76, seconds = 6) {
   let value = from;
-  const dt = 0.05;
-  for (let t = 0; t < seconds; t += dt) {
-    value = suspicionStep(value, false, dt);
+  for (let t = 0; t < seconds; t += 0.05) {
+    value = suspicionStep(value, false, 0.05);
   }
   return { from, to: Math.round(value), seconds };
 }

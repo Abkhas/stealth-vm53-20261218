@@ -1,8 +1,7 @@
-// The moving second hazard: the stacks themselves turn. Every twelve
-// seconds the shelves swing to their next arrangement and the quiet
-// aisle (the teal band where you are hidden) slides with them. The
-// forecast is always printed, and the next shelf positions are drawn
-// as dashed ghosts, so the hazard is plannable at a glance.
+// The second hazard is the room itself. Every twelve seconds the
+// stacks swing to their next arrangement and the quiet aisle — the
+// teal band where the cat is hidden — slides with them. The next
+// positions are drawn dashed, so the turn is forecast, not sprung.
 
 import { STACK_TURNS } from './campaign-reading-rooms.js';
 
@@ -18,16 +17,14 @@ export function turnAt(elapsed, startTurn = 3) {
     nextIndex,
     current: STACK_TURNS[index],
     next: STACK_TURNS[nextIndex],
-    // Seconds until the stacks turn: the number on the red pill.
     inSeconds: TURN_SECONDS - (elapsed % TURN_SECONDS),
-    // 0..1 through this turn, for the forecast progress bar.
     progress: (elapsed % TURN_SECONDS) / TURN_SECONDS,
   };
 }
 
-// The quiet aisle is a diagonal teal band. Its centre line crosses the
-// room at the turn's aisle fraction; inside the band you are hidden
-// unless a librarian is close enough to hear your page turn.
+// The aisle is a diagonal band; its centre crosses the room at the
+// turn's aisle fraction. Inside the band the cat is hidden unless a
+// librarian stands close enough to hear a page turn.
 export function aisleCentreX(turn, bounds, y) {
   const t = (y - bounds.y) / bounds.h;
   return bounds.x + (turn.aisle + (t - 0.5) * 0.22) * bounds.w;
@@ -37,8 +34,8 @@ export function inQuietAisle(turn, bounds, x, y) {
   return Math.abs(x - aisleCentreX(turn, bounds, y)) <= AISLE_HALF_WIDTH;
 }
 
-// Shelf blocks for a turn: eight large stacks, nothing else cluttering
-// the floor. Positions shift with the turn so routes open and seal.
+// Eight large stacks per turn and nothing else cluttering the floor.
+// Their shift per turn opens some routes and seals others.
 export function shelfBlocks(turn, bounds) {
   const shift = turn.shelfShift * 14;
   const raw = [
@@ -61,7 +58,7 @@ export function insideBlock(blocks, x, y, pad = 0) {
     && y >= b.y - pad && y <= b.y + b.h + pad);
 }
 
-// Line of sight: sample the segment; a shelf between eyes and player
+// Sight is sampled along the segment: a shelf between eyes and cat
 // means hidden, however red the cone looks on the floor.
 export function sightBlocked(blocks, x1, y1, x2, y2) {
   const steps = 24;

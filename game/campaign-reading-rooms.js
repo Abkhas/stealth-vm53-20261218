@@ -1,6 +1,7 @@
-// The campaign, counted from data: 48 reading rooms, each played
-// under 8 stack turns. Every number printed on the cover is summed
-// from these tables by tools/verify.mjs, never typed by hand twice.
+// Campaign data for THE TURNING STACKS. Forty-eight reading rooms,
+// each visited under eight different stack turns, gives the 384
+// levels printed on the cover. Every headline count is summed from
+// the tables below by tools/verify.mjs rather than typed twice.
 
 const WINGS = ['Vellum', 'Atlas', 'Marginalia', 'Index', 'Errata', 'Colophon'];
 const ROOM_KINDS = [
@@ -8,8 +9,8 @@ const ROOM_KINDS = [
   'Botany Bay', 'Music Loft', 'Astronomy Nook', 'Children\'s Corner',
 ];
 
-// Twenty kinds of cover a player can actually hide behind or inside.
-// Each one is drawn on the floor and blocks a librarian's cone.
+// Cover the cat can hide behind or inside: twenty kinds, each drawn
+// on the floor and each able to break a librarian's sight line.
 export const COVER_KINDS = [
   'turning stack', 'quiet aisle', 'atlas table', 'card catalogue',
   'reading carrel', 'book trolley', 'globe stand', 'ladder rail',
@@ -18,9 +19,10 @@ export const COVER_KINDS = [
   'potted fern', 'fireplace screen', 'window seat', 'archive crate',
 ];
 
-// Eight stack turns: which aisle is quiet, and how the shelves sit.
-// The forecast prints the next turn before it happens, so the moving
-// hazard is plannable at a glance instead of a surprise.
+// The eight turns in order. `aisle` is where the safe teal band sits
+// as a fraction of the room; `shelfShift` nudges the stacks. The
+// forecast prints the next turn before it happens, so the moving
+// hazard stays plannable instead of surprising.
 export const STACK_TURNS = [
   { name: 'North Aisle', aisle: 0.16, shelfShift: 0 },
   { name: 'East Aisle', aisle: 0.30, shelfShift: 1 },
@@ -39,8 +41,8 @@ for (let wing = 0; wing < WINGS.length; wing++) {
     ROOMS.push({
       index,
       name: `${WINGS[wing]} ${ROOM_KINDS[kind]}`,
-      // Deterministic per-room dressing: hides and shifts grow with
-      // the room, folio value is priced off the room's rarity.
+      // Deterministic dressing per room: richer rooms hide more
+      // folio value and give the watch more shifts to learn.
       hides: 8 + ((index * 7) % 9),
       shifts: 3 + (index % 4),
       folioDollars: 720 + index * 15,
@@ -57,8 +59,7 @@ for (const room of ROOMS) {
       room,
       turn: STACK_TURNS[turn],
       turnIndex: turn,
-      // Three medals a level: unseen, under par, folio kept whole.
-      medals: 3,
+      medals: 3, // unseen, under par, folio kept whole
       parSeconds: 46 + ((room.index + turn * 3) % 18),
     });
   }

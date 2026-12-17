@@ -1,10 +1,10 @@
-// Every move has a price and the prices talk to each other: waiting
-// tolls the folio, the bell that freezes the stacks spends silence,
-// and a folio carried through a red cone loses value by the second.
-// There is no free safe move; the strip prints all three prices.
+// No free safe move. Waiting tolls the folio by the second, the
+// return bell buys stillness with silence, and a folio carried
+// through a red cone bleeds value while it is seen. The strip under
+// the scene prints all three prices side by side.
 
 export const PRICES = {
-  slipSeen: 0,
+  slipSeen: 0, // inside the quiet aisle, before the turn
   waitTollPerSecond: 11,
   waitSeconds: 4,
   bellSeen: 84,
