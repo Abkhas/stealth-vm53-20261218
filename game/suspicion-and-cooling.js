@@ -6,9 +6,12 @@
 
 export const COOL_PER_SECOND = 29 / 3; // 76% down to 18% in six seconds
 export const NEAR_MISS_LOW = 70;
+const SEEN_RATE = 26; // suspicion per second inside a cone
 
 export function suspicionStep(state, seen, dt, loud = 0) {
-  if (seen) return Math.min(100, state + (26 + loud) * dt);
+  if (seen) {
+    return Math.min(100, state + (SEEN_RATE + loud) * dt);
+  }
   return Math.max(0, state - COOL_PER_SECOND * dt);
 }
 
@@ -20,16 +23,29 @@ export function isNearMiss(peak) {
 // so the cover claim and the code cannot drift apart.
 export function recoveryCurve(from = 76, seconds = 6) {
   let value = from;
-  for (let t = 0; t < seconds; t += 0.05) {
-    value = suspicionStep(value, false, 0.05);
+  const stepSeconds = 0.05;
+  for (let t = 0; t < seconds; t += stepSeconds) {
+    value = suspicionStep(value, false, stepSeconds);
   }
-  return { from, to: Math.round(value), seconds };
+  return {
+    from,
+    to: Math.round(value),
+    seconds,
+  };
 }
 
 export function gradeFor({ peak, seconds, par, toll, caught }) {
-  if (caught) return 'CAUGHT';
-  if (peak < 30 && seconds <= par && toll === 0) return 'S · UNSEEN';
-  if (peak < 55 && seconds <= par * 1.3) return 'A · QUIET';
-  if (peak < NEAR_MISS_LOW) return 'B · NOTICED';
+  if (caught) {
+    return 'CAUGHT';
+  }
+  if (peak < 30 && seconds <= par && toll === 0) {
+    return 'S · UNSEEN';
+  }
+  if (peak < 55 && seconds <= par * 1.3) {
+    return 'A · QUIET';
+  }
+  if (peak < NEAR_MISS_LOW) {
+    return 'B · NOTICED';
+  }
   return 'C · NEAR MISS';
 }
