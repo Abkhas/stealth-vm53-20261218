@@ -17,6 +17,7 @@ export function turnAt(elapsed, startTurn = 3) {
     nextIndex,
     current: STACK_TURNS[index],
     next: STACK_TURNS[nextIndex],
+    // Seconds until the stacks turn: the number on the red badge.
     inSeconds: TURN_SECONDS - (elapsed % TURN_SECONDS),
     progress: (elapsed % TURN_SECONDS) / TURN_SECONDS,
   };
@@ -31,31 +32,43 @@ export function aisleCentreX(turn, bounds, y) {
 }
 
 export function inQuietAisle(turn, bounds, x, y) {
-  return Math.abs(x - aisleCentreX(turn, bounds, y)) <= AISLE_HALF_WIDTH;
+  const centre = aisleCentreX(turn, bounds, y);
+  return Math.abs(x - centre) <= AISLE_HALF_WIDTH;
 }
 
-// Eight large stacks per turn and nothing else cluttering the floor.
-// Their shift per turn opens some routes and seals others.
+// Eight large stacks per turn and nothing else cluttering the floor,
+// as fractions of the room. Their shift per turn opens some routes
+// and seals others.
+const SHELF_LAYOUT = [
+  [0.06, 0.10],
+  [0.34, 0.10],
+  [0.62, 0.10],
+  [0.06, 0.42],
+  [0.62, 0.42],
+  [0.06, 0.74],
+  [0.34, 0.74],
+  [0.62, 0.74],
+];
+const SHELF_W = 0.20;
+const SHELF_H = 0.09;
+
 export function shelfBlocks(turn, bounds) {
   const shift = turn.shelfShift * 14;
-  const raw = [
-    [0.06, 0.10, 0.20, 0.09], [0.34, 0.10, 0.20, 0.09],
-    [0.62, 0.10, 0.20, 0.09], [0.06, 0.42, 0.20, 0.09],
-    [0.62, 0.42, 0.20, 0.09], [0.06, 0.74, 0.20, 0.09],
-    [0.34, 0.74, 0.20, 0.09], [0.62, 0.74, 0.20, 0.09],
-  ];
-  return raw.map(([fx, fy, fw, fh], i) => ({
+  return SHELF_LAYOUT.map(([fx, fy], i) => ({
     x: bounds.x + fx * bounds.w + (i % 2 ? shift : -shift),
     y: bounds.y + fy * bounds.h,
-    w: fw * bounds.w,
-    h: fh * bounds.h,
+    w: SHELF_W * bounds.w,
+    h: SHELF_H * bounds.h,
     kind: i,
   }));
 }
 
 export function insideBlock(blocks, x, y, pad = 0) {
-  return blocks.some((b) => x >= b.x - pad && x <= b.x + b.w + pad
-    && y >= b.y - pad && y <= b.y + b.h + pad);
+  return blocks.some((block) =>
+    x >= block.x - pad
+    && x <= block.x + block.w + pad
+    && y >= block.y - pad
+    && y <= block.y + block.h + pad);
 }
 
 // Sight is sampled along the segment: a shelf between eyes and cat
@@ -64,9 +77,9 @@ export function sightBlocked(blocks, x1, y1, x2, y2) {
   const steps = 24;
   for (let i = 2; i < steps - 1; i++) {
     const t = i / steps;
-    if (insideBlock(blocks, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)) {
-      return true;
-    }
+    const sampleX = x1 + (x2 - x1) * t;
+    const sampleY = y1 + (y2 - y1) * t;
+    if (insideBlock(blocks, sampleX, sampleY)) return true;
   }
   return false;
 }
