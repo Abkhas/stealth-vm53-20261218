@@ -1,9 +1,8 @@
-// THE TURNING STACKS hands itself in here: the game in game/, its
-// one judge-sheet screenshot, and the dossier the judge reads, built
-// with the kit's vendored library under the stealth caps. The sheet
-// is a single large scene — teal aisle is hidden, red cone is seen,
-// and the forecast printed on the cover is the turn the code
-// actually makes every twelve seconds.
+// Entrypoint for THE TURNING STACKS. Copies the game and its
+// screenshots into the output folder and builds the dossier the
+// judge reads, using the kit's vendored library under the stealth
+// caps. The cover screenshot is one large scene: teal aisle hidden,
+// red cone seen, forecast printed before the stacks turn.
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -14,18 +13,21 @@ import { buildDossier, DossierError } from './vendor/makefun-game.ts';
 import type { DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+mkdirSync(outDir, { recursive: true });
+cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
+
+const shotsHere = join(here, 'screenshots');
+const shotsOut = join(outDir, 'screenshots');
+mkdirSync(shotsOut, { recursive: true });
+if (existsSync(shotsHere)) {
+  cpSync(shotsHere, shotsOut, { recursive: true });
 }
 
-// The scorer's own caps: at most 4 screenshots of 256 KiB, a game
-// tree the gate accepts, and a dossier text budget that keeps the
-// source outline readable instead of truncated mid-file.
+// Scorer caps: at most four screenshots of 256 KiB, a game tree the
+// gate accepts, and a text budget that keeps the source outline
+// readable instead of truncated mid-file.
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
@@ -35,7 +37,8 @@ const caps: DossierCaps = {
 };
 
 try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  const dossier = buildDossier(outDir, caps);
+  writeFileSync(join(outDir, 'dossier.json'), dossier);
   console.log('dossier.json written');
 } catch (err) {
   if (err instanceof DossierError) {

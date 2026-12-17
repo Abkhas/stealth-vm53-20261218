@@ -3,38 +3,90 @@
 // and a printed timer, so the player learns people, not cones.
 
 export const LIBRARIAN_KINDS = [
-  'Head Librarian', 'Returns Clerk', 'Atlas Keeper', 'Night Porter',
-  'Cataloguer', 'Binder', 'Map Curator', 'Poetry Warden',
-  'Law Clerk', 'Botanist', 'Music Keeper', 'Astronomer',
-  'Storyteller', 'Archivist', 'Ink Master', 'Closing Bell Ringer',
+  'Head Librarian',
+  'Returns Clerk',
+  'Atlas Keeper',
+  'Night Porter',
+  'Cataloguer',
+  'Binder',
+  'Map Curator',
+  'Poetry Warden',
+  'Law Clerk',
+  'Botanist',
+  'Music Keeper',
+  'Astronomer',
+  'Storyteller',
+  'Archivist',
+  'Ink Master',
+  'Closing Bell Ringer',
 ];
 
 // Cover-room four. `state` plus `timer` is the live readout printed
 // beside each name: what she is doing and when that changes.
 export const COVER_LIBRARIANS = [
   {
-    id: 'maud', name: 'Maud Vellum', role: 'Head Librarian',
-    hat: 'tall', coat: '#7a1f2b', skin: '#f2c49b', tool: 'keys',
-    state: 'losing interest', wary: 76, timer: 2.6,
-    cue: 'keys jingle', x: 0.68, y: 0.30, angle: 2.55,
+    id: 'maud',
+    name: 'Maud Vellum',
+    role: 'Head Librarian',
+    hat: 'tall',
+    coat: '#7a1f2b',
+    skin: '#f2c49b',
+    tool: 'keys',
+    state: 'losing interest',
+    wary: 76,
+    timer: 2.6,
+    cue: 'keys jingle',
+    x: 0.68,
+    y: 0.30,
+    angle: 2.55,
   },
   {
-    id: 'otto', name: 'Otto Fenn', role: 'Returns Clerk',
-    hat: 'flat', coat: '#20504a', skin: '#c98a5e', tool: 'trolley',
-    state: 'dozing', wary: 12, timer: 0.8,
-    cue: 'trolley wheel squeaks', x: 0.24, y: 0.72, angle: -0.5,
+    id: 'otto',
+    name: 'Otto Fenn',
+    role: 'Returns Clerk',
+    hat: 'flat',
+    coat: '#20504a',
+    skin: '#c98a5e',
+    tool: 'trolley',
+    state: 'dozing',
+    wary: 12,
+    timer: 0.8,
+    cue: 'trolley wheel squeaks',
+    x: 0.24,
+    y: 0.72,
+    angle: -0.5,
   },
   {
-    id: 'priya', name: 'Priya Quill', role: 'Cataloguer',
-    hat: 'scarf', coat: '#274690', skin: '#8a5a3b', tool: 'cards',
-    state: 'looks away', wary: 34, timer: 1.4,
-    cue: 'cards riffle', x: 0.44, y: 0.20, angle: 0.55,
+    id: 'priya',
+    name: 'Priya Quill',
+    role: 'Cataloguer',
+    hat: 'scarf',
+    coat: '#274690',
+    skin: '#8a5a3b',
+    tool: 'cards',
+    state: 'looks away',
+    wary: 34,
+    timer: 1.4,
+    cue: 'cards riffle',
+    x: 0.44,
+    y: 0.20,
+    angle: 0.55,
   },
   {
-    id: 'silas', name: 'Silas Rook', role: 'Night Porter',
-    hat: 'cap', coat: '#4a3566', skin: '#e8b48c', tool: 'bell',
-    state: 'turns', wary: 48, timer: 1.4,
-    cue: 'bell rope creaks', x: 0.84, y: 0.70, angle: -2.2,
+    id: 'silas',
+    name: 'Silas Rook',
+    role: 'Night Porter',
+    hat: 'cap',
+    coat: '#4a3566',
+    skin: '#e8b48c',
+    tool: 'bell',
+    state: 'turns',
+    wary: 48,
+    timer: 1.4,
+    cue: 'bell rope creaks',
+    x: 0.84,
+    y: 0.70,
+    angle: -2.2,
   },
 ];
 
@@ -47,13 +99,16 @@ export const PATROLS = {
   silas: { speed: 30, pause: 1.4, cone: 120, spread: 0.50 },
 };
 
+const LOOPS = {
+  maud: [[0.58, 0.22], [0.86, 0.22], [0.86, 0.48], [0.58, 0.48]],
+  otto: [[0.14, 0.62], [0.38, 0.62], [0.38, 0.86], [0.14, 0.86]],
+  priya: [[0.30, 0.14], [0.52, 0.14], [0.52, 0.38], [0.30, 0.38]],
+  silas: [[0.66, 0.60], [0.90, 0.60], [0.90, 0.88], [0.66, 0.88]],
+};
+
 export function patrolLoop(id, bounds) {
-  const { x, y, w, h } = bounds;
-  const loops = {
-    maud: [[0.58, 0.22], [0.86, 0.22], [0.86, 0.48], [0.58, 0.48]],
-    otto: [[0.14, 0.62], [0.38, 0.62], [0.38, 0.86], [0.14, 0.86]],
-    priya: [[0.30, 0.14], [0.52, 0.14], [0.52, 0.38], [0.30, 0.38]],
-    silas: [[0.66, 0.60], [0.90, 0.60], [0.90, 0.88], [0.66, 0.88]],
-  };
-  return loops[id].map(([fx, fy]) => [x + fx * w, y + fy * h]);
+  return LOOPS[id].map(([fx, fy]) => [
+    bounds.x + fx * bounds.w,
+    bounds.y + fy * bounds.h,
+  ]);
 }

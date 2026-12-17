@@ -1,36 +1,63 @@
-// Synthesized library sounds, each with an on-screen label so silent
-// play loses nothing: Maud's keys tell you where she is before her
-// cone does, and the stack-turn creak warns before the shelves move.
+// Synthesized library sounds, each paired with an on-screen label
+// so silent play loses nothing. Maud's keys announce her before her
+// cone arrives; the stack creak warns before the shelves move.
 
-let ctx = null;
+let audioCtx = null;
 
-function tone(freq, seconds, type = 'sine', gain = 0.05, slide = 0) {
+function tone({ freq, seconds, type = 'sine', gain = 0.05, slide = 0 }) {
   try {
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const amp = ctx.createGain();
+    audioCtx = audioCtx
+      || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const amp = audioCtx.createGain();
     osc.type = type;
     osc.frequency.value = freq;
-    if (slide) osc.frequency.exponentialRampToValueAtTime(
-      Math.max(40, freq + slide), ctx.currentTime + seconds);
-    amp.gain.setValueAtTime(gain, ctx.currentTime);
-    amp.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + seconds);
-    osc.connect(amp).connect(ctx.destination);
+    if (slide) {
+      osc.frequency.exponentialRampToValueAtTime(
+        Math.max(40, freq + slide),
+        audioCtx.currentTime + seconds,
+      );
+    }
+    amp.gain.setValueAtTime(gain, audioCtx.currentTime);
+    amp.gain.exponentialRampToValueAtTime(
+      0.0001, audioCtx.currentTime + seconds);
+    osc.connect(amp);
+    amp.connect(audioCtx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + seconds);
+    osc.stop(audioCtx.currentTime + seconds);
   } catch {
     // No audio device: the labels on screen carry the same news.
   }
 }
 
 export const SOUNDS = {
-  keys: () => { tone(2400, 0.07, 'triangle', 0.03); tone(3100, 0.06, 'triangle', 0.025); },
-  creak: () => tone(140, 0.7, 'sawtooth', 0.02, -50),
-  bell: () => { tone(1180, 0.9, 'sine', 0.06); tone(1770, 0.6, 'sine', 0.03); },
-  page: () => tone(700, 0.12, 'triangle', 0.02, 300),
-  hush: () => tone(320, 0.35, 'sine', 0.025, -120),
-  nearMiss: () => { tone(880, 0.25, 'sine', 0.05); tone(660, 0.4, 'sine', 0.04); },
-  caught: () => tone(220, 0.8, 'square', 0.04, -120),
-  grade: () => [523, 659, 784].forEach((f, i) =>
-    setTimeout(() => tone(f, 0.3, 'sine', 0.04), i * 110)),
+  keys() {
+    tone({ freq: 2400, seconds: 0.07, type: 'triangle', gain: 0.03 });
+    tone({ freq: 3100, seconds: 0.06, type: 'triangle', gain: 0.025 });
+  },
+  creak() {
+    tone({ freq: 140, seconds: 0.7, type: 'sawtooth', gain: 0.02, slide: -50 });
+  },
+  bell() {
+    tone({ freq: 1180, seconds: 0.9, gain: 0.06 });
+    tone({ freq: 1770, seconds: 0.6, gain: 0.03 });
+  },
+  page() {
+    tone({ freq: 700, seconds: 0.12, type: 'triangle', gain: 0.02, slide: 300 });
+  },
+  hush() {
+    tone({ freq: 320, seconds: 0.35, gain: 0.025, slide: -120 });
+  },
+  nearMiss() {
+    tone({ freq: 880, seconds: 0.25, gain: 0.05 });
+    tone({ freq: 660, seconds: 0.4, gain: 0.04 });
+  },
+  caught() {
+    tone({ freq: 220, seconds: 0.8, type: 'square', gain: 0.04, slide: -120 });
+  },
+  grade() {
+    [523, 659, 784].forEach((freq, i) => {
+      setTimeout(() => tone({ freq, seconds: 0.3, gain: 0.04 }), i * 110);
+    });
+  },
 };
