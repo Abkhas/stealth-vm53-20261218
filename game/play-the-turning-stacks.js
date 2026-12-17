@@ -32,6 +32,10 @@
 //   near miss peaks: hidden, hunted in the wrong aisle, cooling.
 // - EXIT and the folio stay at full contrast in the top right and
 //   centre right, the two goals the eye should land on last.
+// - Nothing on the cover requires reading below 15 px at full size,
+//   so the shrink keeps headline, scale, prices and state intact.
+// - The dashed next aisle and ghost shelves forecast the turn
+//   without a separate panel: planning lives inside the room.
 
 import { TOTALS, levelAt, STACK_TURNS, COVER_KINDS }
   from './campaign-reading-rooms.js';
