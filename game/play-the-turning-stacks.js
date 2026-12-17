@@ -636,7 +636,7 @@ function shotAlmanac() {
   ctx.fillStyle = '#0d2420';
   ctx.fillRect(0, 0, W, H);
   fillRR(24, 24, 976, 592, 16, CREAM);
-  text('THE STACK ALMANAC', 56, 66, 34, INK);
+  text('THE STACK ALMANAC — 384 LEVELS', 56, 66, 34, INK);
   text('Every turn printed before it happens. No surprises, only prices.',
     56, 100, 17, '#5a6a72', 400);
   const tiles = [
@@ -682,7 +682,7 @@ function shotGrade() {
   ctx.fillRect(0, 0, W, H);
   fillRR(24, 24, 976, 592, 16, CREAM);
   text('UNSEEN — GRADE S', 56, 72, 40, INK);
-  text('Level 164/384 · Quiet Aisle · the folio kept whole',
+  text('Level 164/384 · Quiet Aisle · near miss recovered, folio whole',
     56, 110, 18, '#5a6a72', 400);
   ctx.beginPath();
   ctx.arc(820, 150, 84, 0, Math.PI * 2);

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Render the single judge-sheet screenshot from the real game.
+"""Render the judge-sheet screenshots from the real game.
 
-One screenshot only: the sheet itself is one large scene (the room
-fills over 70% of the frame height), so there is no four-up tiling
-for a judge to shrink into illegibility.
+Shot 1 is the sheet cover: one large scene (the room fills over
+70% of the frame height). Shots 2-4 are the recovery, almanac and
+grade proofs the gate asks for; they sit under the cover, never
+beside it as equal panels.
 """
 import functools
 import http.server
@@ -15,6 +16,9 @@ import threading
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOTS = [
     ("1-the-turning-stacks.jpg", "1"),
+    ("2-behind-the-stacks-recovery.jpg", "2"),
+    ("3-stack-almanac.jpg", "3"),
+    ("4-unseen-grade-s.jpg", "4"),
 ]
 
 
