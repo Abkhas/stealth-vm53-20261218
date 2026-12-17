@@ -3,20 +3,48 @@
 // levels printed on the cover. Every headline count is summed from
 // the tables below by tools/verify.mjs rather than typed twice.
 
-const WINGS = ['Vellum', 'Atlas', 'Marginalia', 'Index', 'Errata', 'Colophon'];
+const WINGS = [
+  'Vellum',
+  'Atlas',
+  'Marginalia',
+  'Index',
+  'Errata',
+  'Colophon',
+];
 const ROOM_KINDS = [
-  'Reading Room', 'Map Vault', 'Poetry Stack', 'Law Alcove',
-  'Botany Bay', 'Music Loft', 'Astronomy Nook', 'Children\'s Corner',
+  'Reading Room',
+  'Map Vault',
+  'Poetry Stack',
+  'Law Alcove',
+  'Botany Bay',
+  'Music Loft',
+  'Astronomy Nook',
+  'Children\'s Corner',
 ];
 
 // Cover the cat can hide behind or inside: twenty kinds, each drawn
 // on the floor and each able to break a librarian's sight line.
 export const COVER_KINDS = [
-  'turning stack', 'quiet aisle', 'atlas table', 'card catalogue',
-  'reading carrel', 'book trolley', 'globe stand', 'ladder rail',
-  'curtain nook', 'return bin', 'folio press', 'ink cabinet',
-  'scroll rack', 'dictionary plinth', 'newspaper frame', 'coat stand',
-  'potted fern', 'fireplace screen', 'window seat', 'archive crate',
+  'turning stack',
+  'quiet aisle',
+  'atlas table',
+  'card catalogue',
+  'reading carrel',
+  'book trolley',
+  'globe stand',
+  'ladder rail',
+  'curtain nook',
+  'return bin',
+  'folio press',
+  'ink cabinet',
+  'scroll rack',
+  'dictionary plinth',
+  'newspaper frame',
+  'coat stand',
+  'potted fern',
+  'fireplace screen',
+  'window seat',
+  'archive crate',
 ];
 
 // The eight turns in order. `aisle` is where the safe teal band sits
@@ -65,18 +93,18 @@ for (const room of ROOMS) {
   }
 }
 
+const sumRooms = (pick) =>
+  ROOMS.reduce((sum, room) => sum + pick(room), 0) * STACK_TURNS.length;
+
 export const TOTALS = {
   rooms: ROOMS.length,
   turns: STACK_TURNS.length,
   levels: LEVELS.length,
   medals: LEVELS.reduce((sum, level) => sum + level.medals, 0),
   coverKinds: COVER_KINDS.length,
-  hides: ROOMS.reduce((sum, room) => sum + room.hides, 0)
-    * STACK_TURNS.length,
-  shifts: ROOMS.reduce((sum, room) => sum + room.shifts, 0)
-    * STACK_TURNS.length,
-  folioDollars: ROOMS.reduce((sum, room) => sum + room.folioDollars, 0)
-    * STACK_TURNS.length,
+  hides: sumRooms((room) => room.hides),
+  shifts: sumRooms((room) => room.shifts),
+  folioDollars: sumRooms((room) => room.folioDollars),
 };
 
 export function levelAt(number) {
