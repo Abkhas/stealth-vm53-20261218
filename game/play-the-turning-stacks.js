@@ -636,8 +636,10 @@ function almanacFrame() {
   label('Every turn printed before it happens. No surprises, only prices.',
     56, 100, 17, '#5a6a72', 400);
   const tiles = [
-    [TOTALS.levels, 'LEVELS'], [TOTALS.rooms, 'READING ROOMS'],
-    [TOTALS.turns, 'STACK TURNS'], [TOTALS.coverKinds, 'COVER KINDS'],
+    [TOTALS.levels, 'LEVELS'],
+    [TOTALS.rooms, 'READING ROOMS'],
+    [TOTALS.turns, 'STACK TURNS'],
+    [TOTALS.coverKinds, 'COVER KINDS'],
     [TOTALS.medals.toLocaleString(), 'MEDALS'],
   ];
   tiles.forEach(([value, caption], i) => {
@@ -683,12 +685,18 @@ function gradeFrame() {
   label('S', 820, 152, 96, '#ffffff', 700, 'center');
   const rows = [
     ['Peak wary', '24% — never a near miss'],
-    ['Folio kept', `$${FOLIO.toLocaleString()} of $${FOLIO.toLocaleString()}`],
+    [
+      'Folio kept',
+      `$${FOLIO.toLocaleString()} of $${FOLIO.toLocaleString()}`,
+    ],
     ['Wait toll paid', `$${waitToll(2)} (2 s of patience)`],
     ['Bell rung', 'never — silence kept'],
     ['Bookmarks thrown', '1 of 2'],
     ['Time', '41 s · par 52 s'],
-    ['Medals', '3 of 3 — unseen, under par, folio whole'],
+    [
+      'Medals',
+      '3 of 3 — unseen, under par, folio whole',
+    ],
   ];
   rows.forEach(([caption, value], i) => {
     const y = 168 + i * 52;
