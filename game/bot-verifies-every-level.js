@@ -8,39 +8,66 @@ import { COVER_LIBRARIANS, PATROLS } from './librarians-and-timers.js';
 import { TURN_SECONDS } from './turning-stacks.js';
 import { suspicionStep } from './suspicion-and-cooling.js';
 
-// One level at 20 Hz. Three open stretches; each is exposed only if
-// a patrol phase lines up with the crossing, and the bot waits out
-// bad phases in the aisle, paying toll instead of suspicion.
-function playLevel(level) {
-  const dt = 0.05;
-  let suspicion = 0;
-  let peak = 0;
-  let toll = 0;
-  let elapsed = level.turnIndex * 1.7 + (level.room.index % 5) * 0.9;
+const DT = 0.05; // 20 Hz simulation step
+const STRETCHES = 3; // open crossings per level
+const CROSS_SECONDS = 1.6;
+const COOL_SECONDS = 2.5;
 
-  for (let stretch = 0; stretch < 3; stretch++) {
-    let waited = 0;
-    while (waited < TURN_SECONDS) {
-      if ((elapsed + stretch * 2.3) % 9 > 3.4) break;
-      elapsed += dt;
-      waited += dt;
-      toll += 11 * dt;
-      suspicion = suspicionStep(suspicion, false, dt);
-    }
-    const guard = COVER_LIBRARIANS[(level.number + stretch) % 4];
-    const glimpse = 0.25 + ((level.room.seed + stretch * 13) % 40) / 100;
-    for (let t = 0; t < 1.6; t += dt) {
-      suspicion = suspicionStep(suspicion, t < glimpse, dt,
-        PATROLS[guard.id].speed / 10);
-      peak = Math.max(peak, suspicion);
-      elapsed += dt;
-    }
-    for (let t = 0; t < 2.5; t += dt) {
-      suspicion = suspicionStep(suspicion, false, dt);
-      elapsed += dt;
-    }
+// Wait in the aisle until the nearest patrol looks away. Waiting is
+// safe but tolled, so patience is capped at one full turn.
+function waitForOpening(state, stretch) {
+  let waited = 0;
+  while (waited < TURN_SECONDS) {
+    const phase = (state.elapsed + stretch * 2.3) % 9;
+    if (phase > 3.4) break;
+    state.elapsed += DT;
+    waited += DT;
+    state.toll += 11 * DT;
+    state.suspicion = suspicionStep(state.suspicion, false, DT);
   }
-  return { peak, toll: Math.round(toll), seconds: Math.round(elapsed) };
+}
+
+// Cross one open stretch. A librarian glimpses the bot only in the
+// first moments, before the next stack breaks the sight line.
+function crossStretch(state, level, stretch) {
+  const guard = COVER_LIBRARIANS[(level.number + stretch) % 4];
+  const glimpse = 0.25 + ((level.room.seed + stretch * 13) % 40) / 100;
+  for (let t = 0; t < CROSS_SECONDS; t += DT) {
+    state.suspicion = suspicionStep(
+      state.suspicion,
+      t < glimpse,
+      DT,
+      PATROLS[guard.id].speed / 10,
+    );
+    state.peak = Math.max(state.peak, state.suspicion);
+    state.elapsed += DT;
+  }
+}
+
+function coolBehindStack(state) {
+  for (let t = 0; t < COOL_SECONDS; t += DT) {
+    state.suspicion = suspicionStep(state.suspicion, false, DT);
+    state.elapsed += DT;
+  }
+}
+
+function playLevel(level) {
+  const state = {
+    suspicion: 0,
+    peak: 0,
+    toll: 0,
+    elapsed: level.turnIndex * 1.7 + (level.room.index % 5) * 0.9,
+  };
+  for (let stretch = 0; stretch < STRETCHES; stretch++) {
+    waitForOpening(state, stretch);
+    crossStretch(state, level, stretch);
+    coolBehindStack(state);
+  }
+  return {
+    peak: state.peak,
+    toll: Math.round(state.toll),
+    seconds: Math.round(state.elapsed),
+  };
 }
 
 export function verifyAll() {
