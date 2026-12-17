@@ -26,6 +26,12 @@
 //   with prices, one proof box, one rule line. Nothing else.
 // - Recovery, almanac and grade frames support the cover from
 //   underneath as thumbnails; they never share its height.
+// - Every guard label carries name, wary percent, state and timer
+//   together, so the watch reads as people with intentions.
+// - The cat sits inside the teal aisle, ringed, at the moment the
+//   near miss peaks: hidden, hunted in the wrong aisle, cooling.
+// - EXIT and the folio stay at full contrast in the top right and
+//   centre right, the two goals the eye should land on last.
 
 import { TOTALS, levelAt, STACK_TURNS, COVER_KINDS }
   from './campaign-reading-rooms.js';
